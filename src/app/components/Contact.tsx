@@ -1,14 +1,61 @@
 import { motion } from 'motion/react';
+import { useState } from 'react';
 import { Mail, Github, Linkedin, Twitter } from 'lucide-react';
+import { apiPostJson } from '../lib/api';
+
+type ContactRequestPayload = {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+};
 
 const socials = [
-  { icon: Github, label: 'GitHub', href: '#', color: 'hover:text-gray-300' },
+  { icon: Github, label: 'GitHub', href: 'https://github.com/trueheadtop24', color: 'hover:text-gray-300' },
   { icon: Linkedin, label: 'LinkedIn', href: '#', color: 'hover:text-blue-400' },
   { icon: Twitter, label: 'Twitter', href: '#', color: 'hover:text-cyan-400' },
   { icon: Mail, label: 'Email', href: 'mailto:truewebdev@yahoo.com', color: 'hover:text-purple-400' },
 ];
 
 export function Contact() {
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    subject: '',
+    message: '',
+  });
+  const [status, setStatus] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatus(null);
+
+    const name = formData.name.trim();
+    const email = formData.email.trim();
+    const subject = formData.subject.trim();
+    const message = formData.message.trim();
+
+    if (!name || !email || !message) {
+      setStatus('Please enter your name, email, and message.');
+      return;
+    }
+
+    const payload: ContactRequestPayload = {
+      name,
+      email,
+      subject,
+      message,
+    };
+
+    try {
+      await apiPostJson<{ id: string }>('/api/contacts', payload);
+      setFormData({ name: '', email: '', subject: '', message: '' });
+      setStatus('Message sent. I will reach out soon.');
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : 'Failed to send message.');
+    }
+  };
+
   return (
     <section id="lets-connect" className="py-24 px-4 relative">
       <div className="max-w-4xl mx-auto">
@@ -36,16 +83,20 @@ export function Contact() {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="bg-gray-900/50 backdrop-blur-sm border border-gray-800 rounded-xl p-8 mb-8"
           >
-            <form className="space-y-6">
+            <form className="space-y-6" onSubmit={handleSubmit}>
               <div className="grid md:grid-cols-2 gap-6">
                 <input
                   type="text"
                   placeholder="Your Name"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   className="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500 transition-colors"
                 />
                 <input
                   type="email"
                   placeholder="Your Email"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   className="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500 transition-colors"
                 />
               </div>
@@ -53,22 +104,29 @@ export function Contact() {
               <input
                 type="text"
                 placeholder="Subject"
+                value={formData.subject}
+                onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                 className="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500 transition-colors"
               />
               
               <textarea
                 rows={6}
                 placeholder="Your Message"
+                value={formData.message}
+                onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                 className="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500 transition-colors resize-none"
               />
               
               <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
+                type="submit"
                 className="w-full py-4 bg-gradient-to-r from-cyan-500 via-blue-600 to-purple-600 rounded-lg text-white shadow-lg shadow-cyan-500/30 hover:shadow-cyan-500/50 transition-shadow"
               >
                 Send Message to the Stars
               </motion.button>
+
+              {status && <p className="text-sm text-gray-300">{status}</p>}
             </form>
           </motion.div>
 

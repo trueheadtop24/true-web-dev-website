@@ -3,6 +3,7 @@ import { Hero } from './components/Hero';
 import { Skills } from './components/Skills';
 import { Projects } from './components/Projects';
 import { QuoteCalculator } from './components/QuoteCalculator';
+import { HostingPortal } from './components/HostingPortal';
 import { Contact } from './components/Contact';
 
 export default function App() {
@@ -17,6 +18,7 @@ export default function App() {
       
       <div className="relative z-10">
         <Hero />
+        <HostingPortal />
         <Skills />
         <Projects />
         <QuoteCalculator />

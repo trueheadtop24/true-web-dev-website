@@ -5,6 +5,8 @@ dist/
 # local env
 .env
 .env.*
+server/.env
+server/.env.*
 
 # logs
 npm-debug.log*

@@ -7,6 +7,11 @@ export function Hero() {
     el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const openHostingPortal = (mode: 'signup' | 'signin') => {
+    scrollToSection('hosting-portal');
+    window.dispatchEvent(new CustomEvent('tw:portal', { detail: { mode } }));
+  };
+
   return (
     <section className="min-h-screen flex items-center justify-center relative overflow-hidden px-4">
       <div className="absolute inset-0 bg-gradient-radial from-purple-900/20 via-transparent to-transparent" />
@@ -59,6 +64,15 @@ export function Hero() {
               onClick={() => scrollToSection('lets-connect')}
             >
               Contact Me
+            </motion.button>
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="px-8 py-4 border-2 border-cyan-500 rounded-full text-cyan-200 hover:bg-cyan-500/10 transition-colors"
+              onClick={() => openHostingPortal('signin')}
+            >
+              Sign In
             </motion.button>
           </div>
         </motion.div>

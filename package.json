@@ -6,6 +6,8 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite",
+    "dev:api": "npm --prefix server run dev",
+    "dev:all": "concurrently -n api,web -c magenta,cyan \"npm run dev:api\" \"vite --host --port 5500 --strictPort\"",
     "prepare": "husky"
   },
   "dependencies": {
@@ -66,6 +68,7 @@
   "devDependencies": {
     "@tailwindcss/vite": "4.1.12",
     "@vitejs/plugin-react": "4.7.0",
+    "concurrently": "^9.1.2",
     "husky": "^9.1.7",
     "tailwindcss": "4.1.12",
     "vite": "6.3.5"

@@ -2,30 +2,52 @@ import { motion } from 'motion/react';
 import { ExternalLink, Github } from 'lucide-react';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 
-const projects = [
+import trueWebDevImg from '../../assets/True Web Dev Logo.PNG';
+import graphicVisualizationImg from '../../assets/graphic visualization project.png';
+import trulyCleanImg from '../../assets/Screenshot 2025-12-31 150507 - Copy.png';
+import travlrImg from '../../assets/Screenshot 2026-01-01 095922.png';
+
+const projects: Array<{
+  title: string;
+  description: string;
+  tags: string[];
+  gradient: string;
+  imageSrc: string;
+  liveUrl?: string;
+  codeUrl: string;
+}> = [
   {
-    title: 'Galactic Dashboard',
-    description: 'A futuristic admin dashboard with real-time analytics and cosmic-themed visualizations.',
-    tags: ['React', 'TypeScript', 'Recharts'],
+    title: 'True Web Dev Website',
+    description: 'My portfolio site built with modern React + Vite and a cosmic theme.',
+    tags: ['React', 'TypeScript', 'Vite'],
     gradient: 'from-cyan-500 to-blue-600',
+    imageSrc: trueWebDevImg,
+    codeUrl: 'https://github.com/trueheadtop24/true-web-dev-website',
   },
   {
-    title: 'Nebula Commerce',
-    description: 'E-commerce platform with stunning animations and seamless user experience.',
-    tags: ['Next.js', 'Stripe', 'Tailwind'],
+    title: 'Truly Clean Vegas',
+    description: 'A professional services website layout for a cleaning business.',
+    tags: ['HTML', 'CSS', 'Responsive'],
     gradient: 'from-purple-500 to-pink-600',
+    imageSrc: trulyCleanImg,
+    liveUrl: 'https://www.trulycleanvegas.com',
+    codeUrl: 'https://github.com/trueheadtop24/truly-clean-website',
   },
   {
-    title: 'Stellar Chat',
-    description: 'Real-time messaging app with end-to-end encryption and space-themed UI.',
-    tags: ['WebSockets', 'Node.js', 'MongoDB'],
+    title: '3D Final Project',
+    description: 'A 3D scene project showcasing modeling/scene composition work.',
+    tags: ['3D', 'Graphics', 'Project'],
     gradient: 'from-orange-500 to-red-600',
+    imageSrc: graphicVisualizationImg,
+    codeUrl: 'https://github.com/trueheadtop24/CS-330-Graphic-Visualization-Project',
   },
   {
-    title: 'Cosmic Portfolio',
-    description: 'Interactive 3D portfolio showcasing creative works with WebGL animations.',
-    tags: ['Three.js', 'GSAP', 'React'],
+    title: 'Travlr Getaways',
+    description: 'A travel-themed website project with classic layout and content sections.',
+    tags: ['HTML', 'CSS', 'Web Project'],
     gradient: 'from-green-500 to-emerald-600',
+    imageSrc: travlrImg,
+    codeUrl: 'https://github.com/trueheadtop24/travlr',
   },
 ];
 
@@ -63,22 +85,12 @@ export function Projects() {
               
               <div className="relative bg-gray-900/70 backdrop-blur-sm border border-gray-800 rounded-xl overflow-hidden hover:border-opacity-50 transition-all">
                 <div className={`h-48 bg-gradient-to-br ${project.gradient} relative overflow-hidden`}>
-                  <div className="absolute inset-0 bg-black/20" />
-                  <motion.div
-                    className="absolute inset-0"
-                    animate={{
-                      backgroundPosition: ['0% 0%', '100% 100%'],
-                    }}
-                    transition={{
-                      duration: 20,
-                      repeat: Infinity,
-                      repeatType: 'reverse',
-                    }}
-                    style={{
-                      backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px)',
-                      backgroundSize: '50px 50px',
-                    }}
+                  <ImageWithFallback
+                    src={project.imageSrc}
+                    alt={project.title}
+                    className="absolute inset-0 w-full h-full object-cover"
                   />
+                  <div className="absolute inset-0 bg-black/30" />
                 </div>
                 
                 <div className="p-6">
@@ -97,22 +109,39 @@ export function Projects() {
                   </div>
                   
                   <div className="flex gap-4">
-                    <motion.button
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg text-white text-sm"
-                    >
-                      <ExternalLink className="w-4 h-4" />
-                      Live Demo
-                    </motion.button>
-                    <motion.button
+                    {project.liveUrl ? (
+                      <motion.a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg text-white text-sm"
+                      >
+                        <ExternalLink className="w-4 h-4" />
+                        Live Demo
+                      </motion.a>
+                    ) : (
+                      <motion.button
+                        type="button"
+                        disabled
+                        className="flex items-center gap-2 px-4 py-2 bg-gray-800/40 rounded-lg text-gray-400 text-sm cursor-not-allowed"
+                      >
+                        <ExternalLink className="w-4 h-4" />
+                        Live Demo
+                      </motion.button>
+                    )}
+                    <motion.a
+                      href={project.codeUrl}
+                      target="_blank"
+                      rel="noreferrer"
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
                       className="flex items-center gap-2 px-4 py-2 border border-gray-700 rounded-lg text-gray-300 text-sm hover:border-purple-500 transition-colors"
                     >
                       <Github className="w-4 h-4" />
                       Code
-                    </motion.button>
+                    </motion.a>
                   </div>
                 </div>
               </div>

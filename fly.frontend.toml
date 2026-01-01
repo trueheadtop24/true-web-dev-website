@@ -1,0 +1,23 @@
+# Frontend Fly app (static SPA)
+# Deploy with: flyctl deploy -c fly.frontend.toml
+
+app = "truewebdev-web"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile.frontend"
+
+  [build.args]
+    # IMPORTANT: set this to your backend URL before deploying
+    # Example: "https://truewebdev-api.fly.dev"
+    VITE_API_BASE_URL = "https://truewebdev-api.fly.dev"
+
+[env]
+  PORT = "8080"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 1

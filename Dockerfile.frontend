@@ -1,0 +1,27 @@
+# syntax=docker/dockerfile:1
+
+# Frontend-only image (Vite build -> Caddy static)
+FROM node:20-slim AS build
+WORKDIR /app
+
+# Build-time API base URL for Vite
+ARG VITE_API_BASE_URL
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY index.html postcss.config.mjs vite.config.ts ./
+COPY src ./src
+COPY guidelines ./guidelines
+COPY README.md ATTRIBUTIONS.md ./
+
+RUN npm run build
+
+FROM caddy:2-alpine AS runner
+WORKDIR /srv
+
+COPY Caddyfile /etc/caddy/Caddyfile
+COPY --from=build /app/dist /srv
+
+EXPOSE 8080

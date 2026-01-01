@@ -1,6 +1,24 @@
 import { motion } from 'motion/react';
 import { useState } from 'react';
 import { Check, Sparkles, Calculator } from 'lucide-react';
+import { apiPostJson } from '../lib/api';
+
+type QuoteService = {
+  id: string;
+  name: string;
+  icon: string;
+};
+
+type QuoteRequestPayload = {
+  name: string;
+  email: string;
+  phone: string;
+  company: string;
+  details: string;
+  projectType: string;
+  timeline: string;
+  services: QuoteService[];
+};
 
 type Service = {
   id: string;
@@ -39,9 +57,11 @@ export function QuoteCalculator() {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
+    phone: '',
     company: '',
     details: '',
   });
+  const [requestMessage, setRequestMessage] = useState<string | null>(null);
 
   const toggleService = (serviceId: string) => {
     const newSelected = new Set(selectedServices);
@@ -67,6 +87,53 @@ export function QuoteCalculator() {
   };
 
   const total = calculateTotal();
+
+  const handleRequestQuote = async () => {
+    setRequestMessage(null);
+
+    const name = formData.name.trim();
+    const email = formData.email.trim();
+    const phone = formData.phone.trim();
+    const company = formData.company.trim();
+    const details = formData.details.trim();
+
+    if (!name || !email || !phone) {
+      setRequestMessage('Please add your name, email, and phone number.');
+      return;
+    }
+
+    if (selectedServices.size === 0) {
+      setRequestMessage('Please select at least one service.');
+      return;
+    }
+
+    const selected = services
+      .filter(s => selectedServices.has(s.id))
+      .map((s) => ({ id: s.id, name: s.name, icon: s.icon } satisfies QuoteService));
+
+    const payload: QuoteRequestPayload = {
+      name,
+      email,
+      phone,
+      company,
+      details,
+      projectType,
+      timeline,
+      services: selected,
+    };
+
+    try {
+      await apiPostJson<{ id: string }>('/api/quotes', payload);
+
+      setSelectedServices(new Set());
+      setProjectType('startup');
+      setTimeline('standard');
+      setFormData({ name: '', email: '', phone: '', company: '', details: '' });
+      setRequestMessage('Quote request sent. I will reach out soon.');
+    } catch (e) {
+      setRequestMessage(e instanceof Error ? e.message : 'Failed to send quote request.');
+    }
+  };
 
   return (
     <section className="py-24 px-4 relative">
@@ -122,7 +189,6 @@ export function QuoteCalculator() {
                             <span className="text-2xl">{service.icon}</span>
                             <h4 className="text-white">{service.name}</h4>
                           </div>
-                          <p className="text-cyan-400">${service.price.toLocaleString()}</p>
                         </div>
                         {isSelected && (
                           <motion.div
@@ -206,6 +272,13 @@ export function QuoteCalculator() {
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   className="px-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500 transition-colors"
                 />
+                <input
+                  type="tel"
+                  placeholder="Phone Number *"
+                  value={formData.phone}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  className="px-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500 transition-colors"
+                />
               </div>
               <input
                 type="text"
@@ -243,9 +316,8 @@ export function QuoteCalculator() {
                   const service = services.find(s => s.id === serviceId);
                   if (!service) return null;
                   return (
-                    <div key={serviceId} className="flex justify-between text-gray-300">
+                    <div key={serviceId} className="text-gray-300">
                       <span>{service.icon} {service.name}</span>
-                      <span>${service.price.toLocaleString()}</span>
                     </div>
                   );
                 })}
@@ -278,7 +350,7 @@ export function QuoteCalculator() {
                           animate={{ scale: 1, color: '#ffffff' }}
                           className="text-3xl bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent"
                         >
-                          ${total.toLocaleString()}
+                          Contact for pricing
                         </motion.span>
                       </div>
                       <p className="text-xs text-gray-500 mt-2">
@@ -292,11 +364,16 @@ export function QuoteCalculator() {
               <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                disabled={selectedServices.size === 0 || !formData.name || !formData.email}
+                onClick={handleRequestQuote}
+                disabled={selectedServices.size === 0 || !formData.name || !formData.email || !formData.phone}
                 className="w-full py-4 bg-gradient-to-r from-cyan-500 via-blue-600 to-purple-600 rounded-lg text-white shadow-lg shadow-cyan-500/30 hover:shadow-cyan-500/50 transition-shadow disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Request Detailed Quote
               </motion.button>
+
+              {requestMessage && (
+                <p className="mt-3 text-sm text-gray-300">{requestMessage}</p>
+              )}
 
               <div className="mt-6 space-y-3">
                 <div className="flex items-center gap-2 text-sm text-gray-400">
