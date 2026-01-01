@@ -1,7 +1,6 @@
 
-  # Outer Space Anime Website
+  # True Web Dev official Website
 
-  This is a code bundle for Outer Space Anime Website. The original project is available at https://www.figma.com/design/Q54Ed2RQ3whJByuApUPz5a/Outer-Space-Anime-Website.
 
   ## Running the code
 
